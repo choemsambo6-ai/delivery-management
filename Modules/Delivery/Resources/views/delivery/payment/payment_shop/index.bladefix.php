@@ -1,0 +1,476 @@
+@extends('core::layouts.master')
+@section('title')
+{{ trans_choice('loan::general.payment',2) }}{{ trans_choice('loan::general.with_shop',2)}}
+@endsection
+@section('styles')
+<style>
+    .isDisabled {
+        color: currentColor;
+        cursor: not-allowed;
+        opacity: 0.5;
+        text-decoration: none;
+        pointer-events: none;
+    }
+    /* The container */
+    .container {
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 22px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    }
+
+    /* Hide the browser's default checkbox */
+    .container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+    }
+
+    /* Create a custom checkbox */
+    .checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background-color: #17a2b8;
+    }
+
+    /* On mouse-over, add a grey background color */
+    .container:hover input ~ .checkmark {
+    background-color: #ccc;
+    }
+
+    /* When the checkbox is checked, add a blue background */
+    .container input:checked ~ .checkmark {
+    background-color: #2196F3;
+    }
+
+    /* Create the checkmark/indicator (hidden when not checked) */
+    .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    }
+
+    /* Show the checkmark when checked */
+    .container input:checked ~ .checkmark:after {
+    display: block;
+    }
+
+    /* Style the checkmark/indicator */
+    .container .checkmark:after {
+    left: 9px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    }
+</style>
+@stop
+@section('content')
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                
+                <div class="col-sm-12">
+                    <ol class="breadcrumb float-sm-left">
+                        <li class="breadcrumb-item"><a
+                            href="{{url('dashboard')}}"><i class="fas fa-home"></i> {{ trans_choice('dashboard::general.dashboard',1) }}</a>
+                        </li>
+                        <li class="breadcrumb-item active"><i class="fas fa-eye"></i> ការទូទាត់ប្រាក់ជាមួយហាង
+
+                            <a href="#" onclick="window.history.back()"
+                            class="btn btn-outline-light btn-danger btn-sm d-none d-sm-inline-flex">
+                            <span><i class="fas fa-arrow-left"></i> {{ trans_choice('core::general.back',1) }}</span>
+                            </a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        
+        <div class="col-md-4">
+            <form method="get" action="{{Request::url()}}" class="">
+                <div class="row gy-4">
+                    <div class="col-md-8">
+                    <div class="form-group">
+                                <label for="client_id"
+                                       class="control-label">{{trans_choice('client::general.client',1)}}</label>
+                                <v-select label="names" :options="clients"
+                                          :reduce="client => client.id"
+                                         
+                                          v-model="client_id">
+                                    <template #search="{attributes, events}">
+                                        <input
+                                                autocomplete="off"
+                                                class="vs__search @error('client_id') is-invalid @enderror"
+                                                v-bind="attributes"
+                                                v-bind:required="!client_id"
+                                                v-on="events"
+                                        />
+                                    </template>
+                                </v-select>
+                                <input type="hidden" name="client_id"
+                                       v-model="client_id">
+                                @error('client_id')
+                                <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">                                
+                            <button type="submit" class="btn bg-olive btn-sm btn-flat" style="margin-top:30px;"><i class="fa fa-filter"></i> {{trans_choice('core::general.filter',1)}}</button>
+                        </div>    
+                    </div>
+                    
+                </div>
+            </form>
+        </div>  
+    
+            <div class="card">
+            
+                    <div class="card-body p-2 table-responsive">
+                      
+                        <table id="approval-payment-data" class="table table-striped table-condensed table-hover">
+                            <thead>
+                                <tr>  
+                                    <th>
+                                        <span>{{ trans_choice('core::general.id',1) }}</span>
+                                    </th> 
+                                    {{-- <th style="white-space: nowrap;">
+                                    <span>Delivery Number</span>
+                                    </th>
+                                     --}}
+                                    {{-- <th style="white-space: nowrap;">
+                                        <span>{{ trans_choice('loan::general.date',1) }}</span>
+                                    </th> --}}
+                                    <th style="white-space: nowrap;width:100px">
+                                        <span>អតិថិជន</span>
+                                    </th>
+                                    {{-- <th style="white-space: nowrap;">
+                                        <span>{{ trans_choice('loan::general.zone',1) }}</span>
+                                    </th> --}}
+                                    {{-- <th style="white-space: nowrap;">
+                                        <span>លេខអ្នកទទួល</span>
+                                    </th> --}}
+                                     <th style="white-space: nowrap;">
+                                        <span>ចំនួនកញ្ចប់</span>
+                                    </th>
+                                    <th style="white-space: nowrap;">
+                                        <span>ទឹកប្រាក់សរុបរួម</span>
+                                    </th>
+                                    
+                                     <th style="white-space: nowrap;">
+                                        <span>ទឹកប្រាក់(QRហាង)</span>
+                                    </th>
+                                    <th style="white-space: nowrap;">
+                                        <span>ទឹកប្រាក់(POD)</span>
+                                    </th>
+                                    <th style="white-space: nowrap;">
+                                        <span>បញ្ជាក់ (<i class="fa fa-check" aria-hidden="true"></i>/X)</span>
+                                    </th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody >
+                            <?php
+                                    $total_usd = 0;
+                            $total_khr = 0;
+                            $i = 1;
+                            $datedata = '2025-08-25';
+                            ?>
+
+                                @foreach($shop_list as $key)
+                            
+                                    <tr>
+                                        <td style="text-align:center">
+                                            <span>{{ $i++ }}</span>
+                                        </td>
+                                        
+                                        <td>
+                                        <li style="white-space: nowrap;font-weight:bold;list-style-type: none;"> {{ $key->names }}  </li>
+                                            <li style="list-style-type: none;"><span style="">{{ Date("d/m/Y")}}  </span> </li>
+                                            <li style="list-style-type: none;"><span style="">{{$key->mobile}} </span></span></li>
+                                            <li style="list-style-type: none;"><span><a href="{{ url('report_customer_detail/'.$key->id) }}" style="color:#5298d1;font-style: italic;">Click Detail</a></span></span></li>
+                                        </td>
+                                        <td style="vertical-align: middle;text-align:left;white-space: nowrap;">
+                                            <li style="white-space: nowrap;font-weight:bold"> សរុបរួម ៖​ {{ getTotalPackegeNew($datedata,$key->id) }} (ថ្មី) / {{ getTotalPackegeOld($datedata,$key->id)}} (ចាស់)</li>
+                                            <br/>
+                                            <hr style="border: 1px solid rgb(174 169 169);margin-top:-15px;"/>
+                                            <li style="margin-top:-10px;"> ជោគជ័យ ៖ <span style="white-space: nowrap;font-weight:bold">{{ getTotalCompletePackege($datedata,$key->id)}}</span></li>
+                                            <li> កំពុងដំណើរការ​ ៖ <span style="white-space: nowrap;font-weight:bold">{{ getTotalDeliveryPackege($datedata,$key->id) }}</span></span> </li>
+                                            
+                                            <li> បោះបង់ ៖ <span style="white-space: nowrap;font-weight:bold">{{ getTotalCancelPackege($datedata,$key->id) }}</span> (ឥវ៉ានចួកស្កុក)</li>
+                                            <li> ត្រឡប់  ៖ <span style="white-space: nowrap;font-weight:bold">{{ getTotalReturnPackege($datedata,$key->id)}}</span></li>
+                                            <br/>
+                                            <hr style="border: 1px solid rgb(174 169 169);margin-top:-15px;color:red"/>
+                                            <li style="margin-top:-10px;"> ក្នុងស្តុក ៖​  <span style="white-space: nowrap;font-weight:bold">{{ getTotalInStcokPackege($datedata,$key->id) }} </span> </li>
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                        <li style="white-space: nowrap;font-weight:bold;"> សរុបរួម ៖​ $ {{number_format(getTotalAmount($datedata,$key->id,"All"),2)}} </li>
+                                            <li> ដុល្លារ ៖ <span style="white-space: nowrap;font-weight:bold">$ {{number_format(getTotalAmount($datedata,$key->id,"USD"),2)}} </span> </li>
+                                            <li> ខ្មែរ ៖ <span style="white-space: nowrap;font-weight:bold">{{number_format(getTotalAmount($datedata,$key->id,"KHR"),0)}} រៀល</span></span></li>
+                                            
+                                        </td>
+                                        
+                                        <td style="white-space: nowrap;">
+                                        <li style="white-space: nowrap;font-weight:bold"> សរុបរួម ៖​ $ {{number_format(getTotalQrshop($datedata,$key->id,"All"),2)}}  </li>
+                                            
+                                            <li> ដុល្លារ ៖ <span style="white-space: nowrap;font-weight:bold">$ {{number_format(getTotalQrshop($datedata,$key->id,"USD"),2)}} </span> </li>
+                                            <li> ខ្មែរ ៖ <span style="white-space: nowrap;font-weight:bold">{{number_format(getTotalQrshop($datedata,$key->id,"KHR"),0)}} រៀល</span></span></li>
+                                            
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                        <li style="white-space: nowrap;font-weight:bold"> សរុបរួម ៖​ $ {{number_format(getTotalInPOD($datedata,$key->id,"All"),2)}} </li> </li>
+                                            <li> ដុល្លារ ៖ <span style="white-space: nowrap;font-weight:bold">$ {{number_format(getTotalInPOD($datedata,$key->id,"USD"),2)}} </span> </li>
+                                            <li> ខ្មែរ ៖ <span style="white-space: nowrap;font-weight:bold">{{number_format(getTotalInPOD($datedata,$key->id,"KHR")),0}} រៀល</span></span></li>
+                                            <br/>
+                                            <hr style="border: 1px solid rgb(174 169 169);margin-top:-15px;"/>
+                                            <!-- ..ក្នុងករណីទឹកប្រាក់ដុល្លាច្រើនជាងសេវា.-->
+                                          
+                                            @php
+                                            $usd_base = TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[0] + (TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[1])/4000;
+                                            if($usd_base<0){
+                                                $usd_base = 0;
+                                            }
+                                            if($key->link_qrcode_usd!=""){
+                                                $urlonlyUsd = resolveRealAbaUrl($key->link_qrcode_usd)
+                                                    . "&amount=" . urlencode($usd_base);
+                                            }else{
+                                                $urlonlyUsd ="";
+                                            }
+                                               
+                                        @endphp
+
+                                        @php  
+                                            $usd = TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[0];
+                                            if($usd<0){
+                                                $usd = 0;
+                                            }
+                                            if($key->link_qrcode_us!=""){
+                                            $urlusd = resolveRealAbaUrl($key->link_qrcode_usd)
+                                                . "&amount=" . urlencode($usd);
+                                            }else{
+                                                $urlusd="";
+                                            }  
+                                                
+                                        @endphp
+                                        @php
+                                            $khr = TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[1];
+                                            if($key->link_qrcode_khr!=""){
+                                            $url = resolveRealAbaUrl($key->link_qrcode_khr)
+                                                . "&amount=" . urlencode($khr);
+                                            }else{
+                                                $url = "";
+                                            }
+                                        @endphp
+                                                @php
+                                                // Get totals
+                                                $usd = getTotalInPOD($datedata, $key->id, "USD");
+                                                $khr = getTotalInPOD($datedata, $key->id, "KHR");
+                                                $serviceFee = getTotalSevericeFee($datedata, $key->id);
+
+                                                // Calculate amounts
+                                                $totalReceive = TotalAmountReviceToCustomer($usd, $khr, $serviceFee, 4000);
+                                                // USD and KHR values
+                                                $usdAmount = $totalReceive[0];
+                                                $khrAmount = $totalReceive[1];
+                                            @endphp
+                                            <li style="list-style-type: none;">ប្រាក់ទូទាត់ជាដុល្លារ ៖ @if(TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[0]<0)<span style="color:red"><span style="white-space: nowrap;font-weight:bold">$ </span> {{ number_format(TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[0],2) }} </span> @else <span style="white-space: nowrap;font-weight:bold">$ </span> {{ number_format(TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[0],2) }} @endif</li>
+                                            <li style="list-style-type: none;">ប្រាក់ទូទាត់ជាខ្មែ ៖ {{ number_format(TotalAmountReviceToCustomer(getTotalInPOD($datedata,$key->id,"USD"),getTotalInPOD($datedata,$key->id,"KHR"),getTotalSevericeFee($datedata,$key->id),4000)[1],0) }} <span style="white-space: nowrap;font-weight:bold">៛</span></li>
+                                            <li style="list-style-type: none;">សេវាដឹកត្រូវទទួល ៖ <span style="white-space: nowrap;font-weight:bold">$ {{number_format(getTotalSevericeFee($datedata,$key->id),2)}}</span></li>
+                                            <li style="list-style-type: none;"><a href="{{$urlonlyUsd}}" style="color:#5298d1;" target="_blank">Pay Base USD </a> | <a href="{{ $urlusd }}" style="color:#5298d1;" target="_blank"> Pay USD</a> | <a href="{{$url}}" style="color:#5298d1;" target="_blank">Pay KHR</a></li>
+                                            <input type="hidden" class="khrAmount" value="{{$khrAmount}}">
+                                            <input type="hidden" class="usdAmount" value="{{$usdAmount}}">
+                                            <input type="hidden" class="client_id" value="{{$key->id }}">
+                                            <input type="hidden" class="reference" value="{{$key->reference }}">
+                                            
+
+                                        </td>
+                                
+                                    <td style="white-space: nowrap;text-align:center;vertical-align: middle;">
+                                        @if(getTotalCompletePackegeChecking($datedata,$key->id)==0)
+                                            <div class="form-group" style="margin-top:30px;">                     
+                                                <label class="container" style="font-size: 14px;">
+                                                    <input type="checkbox" class="is_confrim" :id="{{ $key->id }}" :value="{{ $key->id }}" v-model="is_confrim" @change="check()" v-bind:checked="selected"> Is Confrim
+                                                    <span class="checkmark"></span>
+                                                </label>  
+                                            </div>
+                                            
+                                            <a href="{{ url('delivery/sendtotalagramCustomer/'.$key->id) }}" class="btn btn-primary btn-xs d-none"><i class="fab fa-telegram" style="color:#0088cc"></i>  Send To Telegram</a>
+                                        @else
+                                                មិនទាន់ធ្វើការទូទាត់ជាមួយអ្នកដឹក
+                                        @endif
+                                    </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                   
+            </div>
+      
+       <form method="post" action="{{ url('payment/shopClearPayment') }}">
+                        <div class="modal fade" id="confrim_approve_loan_modal">
+                             {{ csrf_field() }}
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> ធ្វើការទូទាត់ប្រាក់ជាមួយហាង</h4>
+                                        <button type="button" class="close" data-dismiss="modal"
+                                                aria-label="Close">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+                                       
+                                        <div class="modal-body" style="text-align:center">   
+                                            <div class="swal2-icon-content"></div>                        
+                                            <h6>តើលោកអ្នកប្រាកដទេ មុនពេលប្រតិបត្ដិការនេះ?</h6>
+                                            <div class="preload" v-if="is_load==true">
+                                                <img src="{{asset('uploads/loading-loading-forever.gif')}}" style="width:50px" />
+                                            </div>
+                                              <input type="hidden" id="khrAmount" name="khrAmount" >
+                                              <input type="hidden" id="usdAmount" name="usdAmount" >
+                                              <input type="hidden" id="client_id"  name="client_id" >
+                                              <input type="hidden" id="reference"  name="reference" >
+                                              
+                                        </div>
+                                    
+                                        <div class="modal-footer">
+                                            <button type="button"
+                                                class="btn btn-default float-left"
+                                                data-dismiss="modal">
+                                                <i class="fa fa-window-close" aria-hidden="true"></i>
+                                                {{ trans_choice('core::general.close',1) }}
+                                            </button>
+                                            <button type="button"
+                                                class="btn btn-primary"                                   
+                                                :disabled='true'
+                                                id='is_show'
+                                                style="display:none"
+                                                >
+                                                <i class="fa fa-bookmark" aria-hidden="true"></i>
+                                                រក្សាទុក
+                                            </button>  
+
+                                            <button type="submit"
+                                                class="btn btn-primary"                                   
+                                                @click="is_loads(true)"
+                                                id="is_confrim" value=""
+                                                >
+                                                <i class="fa fa-bookmark" aria-hidden="true"></i>
+                                            រក្សាទុក
+                                            </button> 
+                                        </div>
+                                
+                                </div>
+                            </div>
+                        </div>
+        </form>
+    </section>
+@endsection
+@section('scripts')
+    <script>
+        var app = new Vue({
+            el: "#app",
+            data: {
+                selectAll: false,
+                approved_amount: 0,
+                client_id: 0,
+                allSelected: false,
+                selectedRecords: [],
+                client_id_all: [],
+                is_confrim: [],
+                khrAmount:[],
+                usdAmount:[],
+                clients:clients,
+                is_load: false,
+                client_id: parseInt("{{old('client_id',@$_GET['client_id'])}}"),   
+                client_check: parseInt("{{old('client_check',@$_GET['client_id'])}}"),
+                
+            },
+            methods: {
+               
+                is_loads(){
+                    this.is_load = true;   
+                  
+                    $("#is_confrim").hide(); 
+                    $("#is_show").show();       
+                    $("#is_close").hide();      
+                },
+            },
+            created() {
+                this.allSelected = false;
+            },
+            computed: {
+                selected(){
+                    return true;
+                },                
+            }
+        });
+
+        $(document).ready(function () {
+
+            $('#loan-approval-data').DataTable(
+                {
+                    "pageLength": 1000000,
+                    "aoColumnDefs": [
+                    { "bSearchable": false, "aTargets": [ 0,1,2,5,6,7,8 ] }
+                    ],
+                }
+            );
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'KHM',
+                });
+
+                $(".is_confrim").click(function(){
+        
+                        //Create an Array.
+                    var selected = new Array();
+                    var amount_KHR = new Array();
+                    var amount_USD = new Array();
+                    var client_id = new Array();
+                    var reference = new Array();
+                    //Reference the CheckBoxes and insert the checked CheckBox value in Array.
+                    
+                    $("#approval-payment-data input[type=checkbox]:checked").each(function () {
+                        rowindex = $(this).closest('tr').index();
+                        selected.push(this.value);
+                        amount_KHR.push(parseFloat($('#approval-payment-data tbody tr:nth-child(' +(rowindex + 1) +') .khrAmount').val().replaceAll(",", "")));
+                        amount_USD.push(parseFloat($('#approval-payment-data tbody tr:nth-child(' +(rowindex + 1) +') .usdAmount').val().replaceAll(",", "")));
+                        client_id.push(parseFloat($('#approval-payment-data tbody tr:nth-child(' +(rowindex + 1) +') .client_id').val().replaceAll(",", "")));
+                        reference.push(parseFloat($('#approval-payment-data tbody tr:nth-child(' +(rowindex + 1) +') .reference').val().replaceAll(",", "")));
+                        
+                    });
+                    
+                    $('#khrAmount').val(amount_KHR); 
+                    $('#usdAmount').val(amount_USD); 
+                    $('#client_id').val(client_id); 
+                    $('#reference').val(reference); 
+                    $('#confrim_approve_loan_modal').modal('show'); 
+                // $('#savebtn').hide();
+            });
+        });
+    </script>
+    
+@endsection

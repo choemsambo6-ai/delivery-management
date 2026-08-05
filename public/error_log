@@ -1,0 +1,8 @@
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $dompdf follows optional parameter $paper in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/src/Adapter/CPDF.php on line 183
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $dompdf follows optional parameter $paper in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/src/Canvas.php on line 27
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $img follows optional parameter $w in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/lib/Cpdf.php on line 5546
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $data follows optional parameter $w in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/lib/Cpdf.php on line 5892
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $imageWidth follows optional parameter $w in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/lib/Cpdf.php on line 6236
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $imageHeight follows optional parameter $w in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/lib/Cpdf.php on line 6236
+[12-Apr-2022 08:26:41 Africa/Blantyre] PHP Deprecated:  Required parameter $imgname follows optional parameter $w in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/lib/Cpdf.php on line 6236
+[12-Apr-2022 08:26:42 Africa/Blantyre] PHP Deprecated:  Required parameter $pattern_name follows optional parameter $corner_style in /home3/rkgisomy/public_html/lsk-finance/vendor/dompdf/dompdf/src/Renderer/AbstractRenderer.php on line 848

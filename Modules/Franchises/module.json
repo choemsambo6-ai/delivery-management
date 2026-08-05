@@ -1,0 +1,13 @@
+{
+    "name": "Franchises",
+    "alias": "franchises",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Franchises\\Providers\\FranchisesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

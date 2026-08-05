@@ -1,0 +1,210 @@
+@extends('core::layouts.master')
+@section('title')
+{{ trans_choice('core::general.add',1) }} {{ trans_choice('core::general.branch',1) }}
+@endsection
+@section('content')
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-12">
+                <ol class="breadcrumb float-sm-left">
+                    <li class="breadcrumb-item"><a href="{{url('dashboard')}}"><i class="fas fa-home"></i> {{trans_choice('dashboard::general.dashboard',1) }}</a>
+                    </li>
+                    <li class="breadcrumb-item"><a href="{{url('branch')}}"><i class="fas fa-cogs"></i> {{ trans_choice('core::general.branch',2)
+                            }}</a>
+                    </li>
+                    <li class="breadcrumb-item active"><i class="fas fa-plus"></i> {{ trans_choice('core::general.add',1) }} {{ trans_choice('core::general.branch',1) }}
+                        <a href="#" onclick="window.history.back()" style="color:#007bff"
+                            class="btn-sm d-none d-sm-inline-flex">
+                            <span><i class="fas fa-arrow-left"></i> {{ trans_choice('core::general.back', 1) }}</span>
+                        </a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+<section class="content" id="app">
+    <form method="post" action="{{ url('branch/store') }}">
+        {{csrf_field()}}
+        <div class="card card-bordered card-preview">
+            <div class="card-body">
+                <div class="row gy-4">
+                    {{-- <div class="form-group col-sm-12 ">
+                        <label for="income_type_id" class="control-label">{{ trans_choice('branch::general.franchise', 1) }}
+                        </label>
+                        <v-select label="name" :options="franchises" :reduce="franchises => franchises.id" v-model="franchises_id">
+                            <template #search="{attributes, events}">
+                                <input autocomplete="off" class="vs__search @error('franchises_id') is-invalid @enderror"
+                                    :required="!franchises_id" v-bind="attributes" v-on="events" />
+                            </template>
+                        </v-select>
+                        <input type="hidden" name="franchises_id" v-model="franchises_id">
+                        @error('franchises_id')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                        @enderror
+                    </div> --}}
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="name" class="control-label">{{ trans_choice('branch::general.branch_short', 1) }}</label>
+                            <input type="text" name="brshort" v-model="brshort" id="brshort"
+                                class="form-control @error('brshort') is-invalid @enderror" required>
+                            @error('brshort')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="name" class="control-label">{{ trans_choice('branch::general.brcode', 1) }}</label>
+                            <input type="text" name="brcode" v-model="brcode" id="brcode"
+                                class="form-control @error('brcode') is-invalid @enderror" required>
+                            @error('brcode')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label">{{ trans_choice('branch::general.name_en', 1) }}</label>
+                            <input type="text" name="name" v-model="name" id="name"
+                                class="form-control @error('name') is-invalid @enderror" required>
+                            @error('name')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name_kh" class="control-label">{{ trans_choice('branch::general.name_kh', 1) }}</label>
+                            <input type="text" name="name_kh" v-model="name_kh" id="name_kh"
+                                class="form-control @error('name_kh') is-invalid @enderror" required>
+                            @error('name_kh')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="open_date" class="control-label">{{ trans_choice('branch::general.open_date', 1) }}</label>
+                            <flat-pickr v-model="open_date"
+                                class="form-control  @error('open_date') is-invalid @enderror" name="open_date"
+                                required>
+                            </flat-pickr>
+                            @error('open_date')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="address" class="control-label">{{ trans_choice('core::general.address', 1) }}</label>
+                            <textarea type="text" name="address" v-model="address" id="address"
+                                class="form-control @error('address') is-invalid @enderror">
+                                </textarea>
+                            @error('address')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="branch_number" class="control-label">{{ trans_choice('branch::general.branch_number', 1) }}</label>
+                            <textarea type="text" name="branch_number" v-model="branch_number" id="branch_number"
+                                class="form-control @error('branch_number') is-invalid @enderror">
+                                </textarea>
+                            @error('branch_number')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="notes" class="control-label">{{trans_choice('core::general.note',2)}}</label>
+                            <textarea type="text" name="notes" v-model="notes" id="notes"
+                                class="form-control @error('notes') is-invalid @enderror">
+                                </textarea>
+                            @error('notes')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <label for="active" class="control-label">{{trans_choice('core::general.active',1)}}</label>
+                            <select class="form-control @error('active') is-invalid @enderror" name="active" id="active"
+                                v-model="active">
+                                <option value="0">{{trans_choice('core::general.no',1)}}</option>
+                                <option value="1">{{trans_choice('core::general.yes',1)}}</option>
+                            </select>
+                            @error('active')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                            @enderror
+                        </div>
+                    </div>
+                    @foreach($custom_fields as $custom_field)
+                    <?php
+                            $field = custom_field_build_form_field($custom_field);
+                            ?>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            @if($custom_field->type=='radio')
+                            <label class="control-label" for="field_{{$custom_field->id}}">{{$field['label']}}</label>
+                            {!! $field['html'] !!}
+                            @else
+                            <label class="control-label" for="field_{{$custom_field->id}}">{{$field['label']}}</label>
+                            {!! $field['html'] !!}
+                            @endif
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="card-footer border-top ">
+                <button type="submit"
+                    class="btn btn-primary  float-right">{{trans_choice('core::general.save',1)}}</button>
+            </div>
+        </div><!-- .card-preview -->
+    </form>
+</section>
+@endsection
+@section('scripts')
+<script>
+    var app = new Vue({
+        el: "#app",
+        data: {
+            name: "{{old('name')}}",
+            franchises_id: "{{old('franchises_id')}}",
+            brshort: "{{old('brshort')}}",
+            brcode: "{{old('brcode')}}",
+            notes: "{{old('notes')}}",
+            name_kh:"{{old('name_kh')}}",
+            active: "{{old('active',1)}}",
+            open_date: "{{old('open_date',date('Y-m-d'))}}",
+            address: "{{old('address')}}",
+            branch_number: "{{old('branch_number')}}",
+            franchises:franchises
+        }
+    })
+</script>
+@endsection
